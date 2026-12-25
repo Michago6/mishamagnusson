@@ -9,7 +9,13 @@
 * {
   box-sizing: border-box;
 }
+@property --dot {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #c8c8c8;
+}
 :root {
+  --theme-transition: 0.3s ease;
   --bg: #fcfbf9;
   --ink: #101012;
   --blue: #0646ed;
@@ -39,8 +45,8 @@ body {
     clamp(14px, 1.15vw, 19px)/1.45 Plex,
     monospace;
   transition:
-    background 0.3s,
-    color 0.3s;
+    background-color var(--theme-transition),
+    color var(--theme-transition);
 }
 button,
 a {
@@ -218,6 +224,9 @@ header p,
   font-weight: 630;
 }
 .grid {
+  transition:
+    background-color var(--theme-transition),
+    --dot var(--theme-transition);
   background: radial-gradient(var(--dot) 0.8px, transparent 1px) center/16px
     16px;
 }

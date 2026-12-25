@@ -28,7 +28,7 @@ export function mount(host, parts) {
   canvas.tabIndex = 0;
   canvas.setAttribute(
     "aria-label",
-    "Drag the centre or use arrows to rotate. Drag other pieces to twist. R L U D F B turn faces. Shift reverses.",
+    "Drag outside the cube or use arrows to rotate. Drag a piece to twist. Circle a centre to turn its face. R L U D F B turn faces. Shift reverses.",
   );
   const q = (s) => host.querySelector(s);
   host.innerHTML = `
@@ -37,7 +37,7 @@ export function mount(host, parts) {
  ${parts.map(([name], i) => `<button class="pin" aria-label="${name}" data-part="${i}">${i + 1}</button>`).join("")}
  <div class="legend">${parts.map(([name], i) => `<button data-part="${i}"><span>${i + 1}</span>${name}</button>`).join("")}</div>
  <button class="info" hidden></button></div>
- <div class="controls"><span>Drag a centre to rotate the cube. Drag other pieces to twist a layer.</span><button class="mix">Mix</button><button class="reset">Reset</button></div>
+ <div class="controls"><span>Drag the background to rotate. Drag a piece to twist.</span><button class="mix">Mix</button><button class="reset">Reset</button></div>
  <button class="recenter" title="Reset viewing angle" aria-label="Reset viewing angle">↺</button>`;
   host.prepend(canvas);
   const scene = new T.Scene(),
@@ -284,7 +284,7 @@ export function mount(host, parts) {
     invalidate();
   }
   const ray = new T.Raycaster();
-  function pick(e) {
+  function pointerRay(e) {
     const rect = canvas.getBoundingClientRect();
     ray.setFromCamera(
       new T.Vector2(
@@ -293,10 +293,33 @@ export function mount(host, parts) {
       ),
       camera,
     );
+  }
+  function pick(e) {
+    pointerRay(e);
     const hit = ray.intersectObjects(targets, false)[0];
     if (!hit) return;
     const { piece, normal } = hit.object.userData;
-    if (piece.home.lengthSq() === 1) return;
+    // A cap rotates around its own outward normal. Measure the grab offset
+    // in the actual face plane so a tilted cap still behaves like a circle.
+    if (piece.cap) {
+      const axis = piece.pos.clone();
+      const worldAxis = axis.clone().applyQuaternion(model.quaternion);
+      const plane = new T.Plane().setFromNormalAndCoplanarPoint(
+        worldAxis,
+        hit.point,
+      );
+      const offset = hit.point
+        .clone()
+        .sub(model.position)
+        .projectOnPlane(worldAxis);
+      // A dead-centre grab has no angular leverage. Use a straight middle
+      // slice swipe there, and when the cap is almost edge-on.
+      if (
+        offset.length() > model.scale.x * 0.095 &&
+        Math.abs(worldAxis.z) > 0.06
+      )
+        return { cap: true, axis, worldAxis, plane, offset };
+    }
     const face = normal ? normal.clone() : hit.face.normal.clone();
     face.applyQuaternion(piece.group.quaternion);
     const n = axes.reduce((a, b) => (a.dot(face) > b.dot(face) ? a : b));
@@ -316,7 +339,8 @@ export function mount(host, parts) {
   canvas.onpointerdown = (e) => {
     if (!e.isPrimary || e.button !== 0 || drag) return;
     returnView = null;
-    const options = mode === 0 && !turn && !queue.length ? pick(e) : null;
+    const options = mode === 0 ? pick(e) : null;
+    if (options && (turn || queue.length)) return;
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, options };
     canvas.setPointerCapture(e.pointerId);
   };
@@ -328,6 +352,31 @@ export function mount(host, parts) {
       orient(delta.x * k, delta.y * k);
       drag.x = e.clientX;
       drag.y = e.clientY;
+      return;
+    }
+    if (drag.options.cap) {
+      const { axis, worldAxis, plane, offset } = drag.options;
+      if (!drag.move) {
+        if (delta.length() < 4) return;
+        drag.move = layerAt(axis, 1);
+        drag.angle = 0;
+      }
+      pointerRay(e);
+      const current = ray.ray.intersectPlane(plane, vec());
+      if (!current) return;
+      current.sub(model.position).projectOnPlane(worldAxis);
+      // Ignore crossings through the axis rather than flipping by 180°.
+      const cross = offset.clone().cross(current).dot(worldAxis);
+      const dot = offset.dot(current);
+      const step = Math.atan2(cross, dot);
+      if (
+        Math.abs(step) < Math.PI * 0.85 &&
+        current.length() > model.scale.x * 0.06
+      )
+        drag.angle += step;
+      offset.copy(current);
+      rotateLayer(drag.move, drag.angle);
+      invalidate();
       return;
     }
     if (!drag.move) {
