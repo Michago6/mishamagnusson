@@ -1,0 +1,241 @@
+body {
+  --bar: clamp(154px, 18vh, 184px);
+  grid-template-rows: minmax(0, 1fr) var(--bar);
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+}
+body.reading-cv {
+  --bar: 0px;
+}
+.reading-cv footer {
+  display: none;
+}
+#theme {
+  height: 60px;
+}
+footer {
+  border-top: 1px solid var(--rule);
+  margin: 0 var(--gap);
+  font-size: clamp(11px, 1vw, 16px);
+}
+.ruler {
+  position: relative;
+  margin: 0 1.2em;
+  height: 100%;
+}
+.ticks {
+  position: absolute;
+  top: 50%;
+  width: 100%;
+  border-top: 1px solid var(--rule);
+}
+.ticks i {
+  position: absolute;
+  top: 6px;
+  transform: translateX(-50%);
+  font:
+    normal 0.83em Plex,
+    monospace;
+  opacity: 0.75;
+}
+.ticks i::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -12px;
+  height: 11px;
+  width: 1px;
+  background: currentColor;
+}
+.interval {
+  color: var(--ink);
+  font:
+    560 1em Inter,
+    sans-serif;
+  white-space: nowrap;
+}
+.interval svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--rule);
+}
+.interval path {
+  vector-effect: non-scaling-stroke;
+  pointer-events: stroke;
+}
+.interval i {
+  position: absolute;
+  left: var(--start);
+  width: var(--length);
+  top: 50%;
+}
+.interval i::before,
+.interval i::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  width: 2px;
+  height: 9px;
+  background: currentColor;
+}
+.interval i::after {
+  right: 0;
+  display: none;
+}
+.interval span,
+.interval small {
+  position: absolute;
+  left: var(--caption);
+  transform: translateX(-50%);
+}
+.interval span {
+  bottom: 70%;
+  padding: 0.42em 0.22em;
+}
+.below span {
+  top: 71%;
+  bottom: auto;
+}
+.interval small {
+  top: 3px;
+  font:
+    0.81em Plex,
+    monospace;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+.below small {
+  top: auto;
+  bottom: 2px;
+}
+.late small {
+  transform: translateX(-72%);
+}
+.interval time {
+  display: none;
+}
+.interval:is(:hover, :focus-visible) {
+  color: var(--blue);
+}
+.interval:is(:hover, :focus-visible) svg {
+  stroke: currentColor;
+  z-index: 1;
+}
+.interval:is(:hover, :focus-visible) i {
+  z-index: 1;
+  height: 3px;
+  margin-top: -1px;
+  background: currentColor;
+  pointer-events: none;
+}
+.interval:is(:hover, :focus-visible) i::after {
+  display: block;
+}
+.interval:is(:hover, :focus-visible) small {
+  opacity: 1;
+}
+.interval:focus-visible {
+  outline: none;
+}
+.interval:focus-visible span {
+  outline: 1px solid currentColor;
+}
+@media (min-width: 1001px) and (hover: hover) and (pointer: fine) {
+  body:not(.reading-cv) {
+    --bar: 50px;
+  }
+  footer {
+    /* Keep the grid track fixed and grow above it, over the workspace. */
+    align-self: end;
+    height: var(--bar);
+    z-index: 10;
+    background-color: var(--bg);
+    overflow: clip;
+    transition:
+      background-color var(--theme-transition),
+      height 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  footer:is(:hover, :focus-within) {
+    height: clamp(154px, 18vh, 184px);
+  }
+  .interval svg,
+  .interval span {
+    opacity: 0;
+    transition: opacity 0.24s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .interval svg {
+    transform-origin: center;
+    transform: scaleY(0);
+  }
+  footer:is(:hover, :focus-within) .interval svg {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  footer:is(:hover, :focus-within) .interval span {
+    opacity: 1;
+    transition-delay: 110ms;
+  }
+  .interval:is(:hover, :focus-visible) small {
+    transition-delay: 120ms;
+  }
+}
+@media (max-width: 1100px) {
+  .ruler {
+    margin: 0 18px;
+  }
+}
+@media (max-width: 1000px) {
+  body {
+    --bar: 146px;
+  }
+  footer {
+    margin: 0 10px;
+  }
+  .ruler {
+    margin: 0;
+  }
+  .ticks,
+  .interval svg,
+  .interval i,
+  .interval small {
+    display: none;
+  }
+  .spans {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 12px;
+    height: 100%;
+    padding: 5px 0;
+  }
+  .interval {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .interval span {
+    position: static;
+    transform: none;
+    padding: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .interval time {
+    display: block;
+    order: -1;
+    font: 10px Plex;
+    opacity: 0.75;
+  }
+}
+@media (max-width: 440px) {
+  .interval {
+    font-size: 10px;
+  }
+  .spans {
+    column-gap: 6px;
+  }
+}

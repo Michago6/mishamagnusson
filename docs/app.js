@@ -260,56 +260,182 @@ function work(id) {
 function flow(steps) {
   return `<svg viewBox="0 0 400 400" fill="none" stroke="currentColor" aria-label="Process diagram">${steps.map((s, i) => `<g transform="translate(200 ${52 + i * 95})"><path d="M-145 0L-85 -32H145L85 0Z M-145 0v15H85l60 -32v-15M85 0v15"/><path d="M-145 0H85V15H-145Z" fill="var(--blue)"/><text y="-11" fill="currentColor" stroke="none" text-anchor="middle" font-size="14">${s}</text>${i < 3 ? '<path stroke-dasharray="4" d="M0 16V63"/>' : ""}</g>`).join("")}</svg>`;
 }
-const jobs = {
-  degree: [
-    "Uppsala University",
-    "B.Sc. in Computer Science",
-    "Aug 2023 – Jun 2026",
-    [[7, 35]],
-    [
+const internships = [
+  "Visualised RadioNode performance with Perl and Gawk.",
+  "Customised OpenSSL and OpenSSH in C.",
+  "Investigated database inconsistencies with Python.",
+];
+// Use calendar months for durations and a single date for milestones.
+const events = [
+  {
+    id: "scratch",
+    name: "Scratch",
+    title: "First Scratch project",
+    role: "Programming",
+    date: "10 Apr 2019",
+    start: "2019-04-10",
+    lines: [
+      "My dad took me to a Scratch hackathon in Stockholm when I was twelve. At school I programmed LEGO Mindstorms robots with classmates for FIRST LEGO League.",
+      "Those early experiments led to my first substantial Scratch project in 2019.",
+    ],
+  },
+  {
+    id: "school",
+    name: "Technical Programme",
+    title: "Westerlundska Gymnasiet",
+    role: "Technical Programme",
+    date: "Aug 2020 – Jun 2023",
+    start: "2020-08",
+    end: "2023-06",
+    lines: [
+      "I studied technology and received an academic scholarship for my work at school.",
+    ],
+  },
+  {
+    id: "degree",
+    name: "Uppsala University",
+    role: "B.Sc. in Computer Science",
+    date: "Aug 2023 – Jun 2026",
+    start: "2023-08",
+    end: "2026-06",
+    lines: [
       "Studied AI, cloud computing and cybersecurity across 180 credits.",
-      "Received the Uppsala Mathematics Association award for excellence in introductory mathematics in 2023.",
       "For my thesis I built a tool to extract Rust functions and their dependencies.",
     ],
-  ],
-  ericsson: [
-    "Ericsson",
-    "Software Engineering Intern",
-    "Summers 2024 & 2025",
-    [
-      [17, 3],
-      [29, 3],
+  },
+  {
+    id: "award",
+    name: "Maths award",
+    title: "Award of Excellence",
+    role: "Uppsala Mathematics Association",
+    date: "Dec 2023",
+    start: "2023-12",
+    lines: [
+      "I received the Award of Excellence in Introductory Mathematics during my first semester at Uppsala University.",
     ],
-    [
-      "Visualised RadioNode performance with Perl and Gawk.",
-      "Customised OpenSSL and OpenSSH in C.",
-      "Investigated database inconsistencies with Python.",
+  },
+  ...[2024, 2025].map((year) => ({
+    id: year === 2024 ? "ericsson-2024" : "ericsson",
+    name: "Ericsson",
+    role: "Software Engineering Intern",
+    date: `Jun – Aug ${year}`,
+    start: `${year}-06`,
+    end: `${year}-08`,
+    lines: [
+      year === 2024
+        ? "I joined the RAN O&M Systems team to work on MoShell/AMOS, a tool for managing radio nodes."
+        : "I returned to the RAN O&M Systems team for a second summer working on MoShell/AMOS.",
     ],
-  ],
-  teaching: [
-    "Teaching assistant",
-    "Uppsala University",
-    "Aug 2024 – Oct 2025",
-    [[19, 15]],
-    [
+  })),
+  {
+    id: "teaching",
+    name: "Teaching assistant",
+    role: "Uppsala University",
+    date: "Aug 2024 – Oct 2025",
+    start: "2024-08",
+    end: "2025-10",
+    lines: [
       "Taught Information Technology and returned for another course offering.",
       "Also supported students in Program Design and Data Structures.",
     ],
-  ],
-};
-function cv(id) {
-  if (!Object.hasOwn(jobs, id)) id = "ericsson";
-  const [title, role, date, , lines] = jobs[id];
-  main.innerHTML = `<section><header><h1>Interactive CV</h1><a class="link" href="cv.pdf" download="Misha-Magnusson-CV.pdf">Download PDF ↓</a></header>
- <div class="grid"><div class="chart"><div class="track"><div></div><span>2023<span>2024</span><span>2025</span><span>2026</span></span></div>
- ${Object.entries(jobs)
-   .map(
-     ([k, [name, label, , ranges]]) =>
-       `<a class="track" href="#cv/${k}" ${k === id ? 'aria-current="page"' : ""}><div>${name}<small>${label}</small></div><span>${ranges.map(([start, duration]) => `<b style="left:${(start / 48) * 100}%;width:${(duration / 48) * 100}%">${duration === 3 ? "Jun–Aug" : jobs[k][2]}</b>`).join("")}</span></a>`,
-   )
-   .join("")}</div>
- <div class="split detail"><article class="copy"><div><h2>${title}</h2><p>${role} · ${date}</p></div>${lines.map((l) => `<p>${l}</p>`).join("")}${id === "degree" ? '<a class="link" href="#work/rust">Explore thesis ↗</a>' : ""}</article>
- ${id === "ericsson" ? tower() : flow(id === "degree" ? ["Computer science", "Rust research", "Thesis"] : ["Program design", "Algorithms", "Data structures"])}</div></div></section>`;
+  },
+  {
+    id: "farm",
+    name: "Harvest Valley",
+    role: "Multiplayer farming game",
+    date: "Aug 2024 – Jan 2025",
+    start: "2024-08",
+    end: "2025-01",
+    lines: [
+      "I spent six months building a multiplayer farming game in Scratch and drawing every graphic by hand in MS Paint.",
+      "I packed the global leaderboard into a single integer to work around the limits of TurboWarp’s cloud variables.",
+    ],
+    project: "farm",
+  },
+  {
+    id: "chat",
+    name: "Intrachat",
+    role: "Self-hosted messaging",
+    date: "28 Jul – 18 Aug 2025",
+    start: "2025-07-28",
+    end: "2025-08-18",
+    project: "chat",
+  },
+  {
+    id: "thesis",
+    name: "Rust thesis",
+    title: "Rust benchmarks",
+    role: "Bachelor’s thesis",
+    date: "Jun 2026",
+    start: "2026-06",
+    project: "rust",
+  },
+];
+createTimeline(events);
+function cvEntry(event) {
+  const { id, role, date, name, title, lines, project } = event;
+  const article = projects[project];
+  const links = [];
+  if (article) {
+    links.push(`<a href="#work/${project}">Project story →</a>`);
+    links.push(
+      `<a href="${article[7]}" target="_blank" rel="noreferrer">${article[6]} ↗</a>`,
+    );
+  }
+  if (id === "scratch")
+    links.push(
+      '<a href="https://scratch.mit.edu/projects/301250180/" target="_blank" rel="noreferrer">Open in Scratch ↗</a>',
+    );
+
+  const picture =
+    id === "ericsson"
+      ? tower()
+      : id === "farm"
+        ? '<img class="art" width="1" height="1" src="assets/farm.webp" alt="Concept drawing of the farm and its Scratch blocks">'
+        : id === "thesis"
+          ? flow(article[8])
+          : "";
+
+  return `<article id="entry-${id}" tabindex="-1">
+    <div class="cv-date">${date}</div>
+    <div class="cv-text">
+      <h2>${title || name}</h2><h3>${role}</h3>
+      ${(lines || article.slice(3, 5)).map((line) => `<p>${line}</p>`).join("")}
+      ${id === "ericsson" ? `<p>Across both summers, I worked on three areas.</p><ul>${internships.map((t) => `<li>${t}</li>`).join("")}</ul>` : ""}
+      ${id === "scratch" ? `<details class="robot">
+        <summary><span>See the robot I built</span><span>Hide the robot</span></summary>
+        <img src="assets/lego-robot.jpeg" loading="lazy" width="1599" height="1599" alt="My LEGO Mindstorms EV3 robot with two large wheels and a red front frame">
+      </details>` : ""}
+      ${links.length ? `<div class="cv-links">${links.join("")}</div>` : ""}
+    </div>
+    ${picture ? `<div class="cv-picture grid">${picture}</div>` : ""}
+  </article>`;
+}
+function cv() {
+  // Sort by the most recent month of each activity, then its start date.
+  const newest = [...events].sort(
+    (a, b) =>
+      (b.end || b.start)
+        .slice(0, 7)
+        .localeCompare((a.end || a.start).slice(0, 7)) ||
+      b.start.localeCompare(a.start),
+  );
+  main.innerHTML = `<section class="cv-page">
+    <header>
+      <img src="assets/headshot-suit.jpeg" alt="" width="96" height="96">
+      <div><h1>Misha Magnusson</h1><p>Software engineer · Sweden</p></div>
+      <a class="link" href="cv.pdf" download="Misha-Magnusson-CV.pdf">Download PDF ↓</a>
+    </header>
+    ${newest.map(cvEntry).join("")}
+    <div class="cv-links"><a href="#contact">Get in touch ↗</a><button type="button">Back to top ↑</button></div>
+  </section>`;
+  $(".robot").ontoggle = ({currentTarget}) => {
+    if (currentTarget.open) currentTarget.scrollIntoView({block:"nearest"});
+  };
+  $(".cv-page button").onclick = () => {
+    main.scrollTop = 0;
+    main.focus({ preventScroll: true });
+  };
 }
 function tower() {
   return `<svg viewBox="0 0 300 300" class="diagram" stroke="currentColor" fill="none" stroke-width="1.7" aria-label="Radio tower">
@@ -326,27 +452,21 @@ function tower() {
  <path fill="var(--bg)" d="M50 214l24-10 43 9v38l-23 10-44-11Z M50 214l44 10 23-11M94 224v37M58 249v-24l20 5v24"/></svg>`;
 }
 function about() {
-  main.innerHTML = `<section><header><h1>Hej, I’m Misha.</h1></header>
+  const greetings = [
+    ["sv", "Hej, jag heter Misha."],
+    ["fr", "Bonjour, je suis Misha."],
+    ["en", "Hello, I’m Misha."],
+    ["de", "Hallo, ich bin Misha."],
+  ];
+  main.innerHTML = `<section><header><h1 class="greeting" aria-label="Hello, I’m Misha.">
+    ${greetings.map(([lang, phrase], i) => `<span aria-hidden="true" lang="${lang}" style="--step:${i}">${phrase}</span>`).join("")}
+  </h1></header>
  <div class="split about"><div class="photo"><img alt="Misha Magnusson in a suit in front of an abstract painting" src="assets/headshot-suit.jpeg" width="970" height="971"></div>
  <div class="copy"><h3>I used to take things apart to find out how they worked. These days, I usually start by building something.</h3>
  <div><h3>First builds</h3><p>My dad took me to a Scratch hackathon in Stockholm. At school I built and programmed LEGO Mindstorms robots with classmates for FIRST LEGO League.</p></div>
  <div><h3>Uppsala Cubing</h3><p>I founded a student association for people who love solving puzzles. As chair, I also look after the less visible parts, from board meetings to bookkeeping.</p></div>
  <div><h3>At home</h3><p>I self-host services with Docker, experiment with local language models and work on something new I’ll share when it’s ready.</p></div>
- <div class="tabs">${["Hej", "Bonjour", "Hello", "Hallo"].map((s) => `<button>${s}</button>`).join("")}</div></div></div></section>`;
-  const buttons = [...document.querySelectorAll(".tabs button")];
-  buttons.forEach(
-    (b, i) =>
-      (b.onclick = () => {
-        $("h1").textContent = [
-          "Hej, jag heter Misha.",
-          "Bonjour, je suis Misha.",
-          "Hello, I’m Misha.",
-          "Hallo, ich bin Misha.",
-        ][i];
-        buttons.forEach((el) => el.toggleAttribute("aria-current", el === b));
-      }),
-  );
-  buttons[0].setAttribute("aria-current", "true");
+ </div></div></section>`;
 }
 function contact() {
   main.innerHTML =
@@ -361,9 +481,12 @@ function route() {
   document
     .querySelectorAll("nav a")
     .forEach((a) => a.toggleAttribute("aria-current", a.hash === "#" + key));
+  document.body.classList.toggle("reading-cv", key === "cv");
   views[key](id);
   main.scrollTop = 0;
-  main.focus({ preventScroll: true });
+  const entry = key === "cv" && document.getElementById("entry-" + id);
+  if (entry) entry.scrollIntoView({ block: "start" });
+  (entry || main).focus({ preventScroll: true });
 }
 window.onhashchange = route;
 route();

@@ -11,6 +11,8 @@
     <link rel="icon" href="assets/mm.svg" />
     <link rel="stylesheet" href="style.css" />
     <script defer src="cube.js"></script>
+    <link rel="stylesheet" href="timeline.css" />
+    <script defer src="timeline.js"></script>
     <script defer src="app.js"></script>
   </head>
   <body>
@@ -27,14 +29,10 @@
     </aside>
     <main tabindex="-1"></main>
     <footer aria-label="Career timeline">
-      <a href="#cv/degree">2023</a><i></i
-      ><a class="milestone" href="#cv/degree"
-        >Uppsala University<small>B.Sc. Computer Science</small></a
-      ><i></i> <a href="#cv/ericsson">2024</a><i></i
-      ><a class="milestone" href="#cv/ericsson"
-        >Ericsson<small>Software Engineering Intern</small></a
-      ><i></i> <a href="#cv/teaching">2025</a><i></i
-      ><a href="#work/rust">2026</a>
+      <div class="ruler">
+        <div class="ticks" aria-hidden="true"></div>
+        <div class="spans"></div>
+      </div>
     </footer>
   </body>
 </html>

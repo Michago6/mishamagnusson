@@ -538,7 +538,11 @@ export function mount(host, parts) {
         p.socket.scale.setScalar(spread);
       }
       if (p.cap) {
-        p.fitting.visible = spread > 0.08;
+        // Recess the screw as the cap seats. Its tip at 0.556 must stay
+        // behind the cap's inner surface (0.365 + 0.47 * spread).
+        const recess = Math.max(0, 0.21 - 0.4 * spread);
+        p.fitting.position.copy(p.home).multiplyScalar(-recess);
+        p.fitting.visible = spread > 0.1;
         p.cap.position.copy(p.home).multiplyScalar(0.435 + spread * 0.47);
       }
     }
