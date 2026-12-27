@@ -556,9 +556,9 @@ export function mount(host, parts) {
       Math.abs(matrix[k + 4]) * extent.y +
       Math.abs(matrix[k + 8]) * extent.z;
     const size = Math.min(
-      width / (5.4 + 2.4 * spread),
+      width / (compact ? 4.6 + 2.9 * spread : 5.4 + 2.4 * spread),
       height / (5.6 + 2.7 * spread),
-      (width * 0.46) / radius(0),
+      (width * (compact ? 0.485 : 0.46)) / radius(0),
       (height * 0.456) / radius(1),
     );
     model.scale.setScalar(size);

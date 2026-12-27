@@ -405,7 +405,6 @@ header p,
   :root {
     --rail: 62px;
     --gap: 13px;
-    --bar: 48px;
   }
   body {
     font-size: 13px;
@@ -975,4 +974,32 @@ nav a {
   width: min(100%, 430px, 60vh);
   height:auto;
   animation:enter .3s ease-out;
+}
+
+@media (max-width: 740px) and (max-height: 654px) {
+  .home { min-height: 568px; }
+  .home header { padding: 10px 0; gap: 8px; }
+  .home h1 { font-size: min(9vw, 36px); }
+  .home .intro { font-size: 16px; bottom: 2%; }
+  .annotations .legend button { min-height: 22px; padding: 1px 0; }
+  #model:has(.controls.visible) { bottom: 160px; }
+}
+
+@media (min-width: 540px) and (max-width: 1000px) and (max-height: 500px) {
+  .home { min-height: 320px; }
+  .home header { align-items: center; padding: 8px 0; gap: 4px; }
+  .home h1 { font-size: 3.5vw; }
+  .home header p { font-size: 10px; }
+  .switch { width: auto; font-size: 10px; }
+  .switch button { padding: 6px 8px; }
+  #model:has(.viewport), #model:has(.controls.visible) { inset: 0; }
+  .annotations .legend { top: 0; bottom: auto; grid-template-columns: 1fr; width: auto; font-size: 10px; gap: 0; }
+  .annotations .legend button { min-height: 21px; padding: 0; }
+  .recenter { top: 0; }
+  .viewport ~ .controls { top: auto; bottom: 4%; width: 25%; font-size: 10px; gap: 4px; }
+  .viewport ~ .controls button { padding: 5px 7px; }
+  .home .intro { font-size: 1.8vw; }
+  #logo { margin: 3vh 0; }
+  nav { gap: 0; font-size: 11px; }
+  nav a { padding: 8px 0; }
 }
