@@ -3,10 +3,10 @@ body {
   grid-template-rows: minmax(0, 1fr) var(--bar);
   grid-template-columns: var(--rail) minmax(0, 1fr);
 }
-body.reading-cv {
+body.reading-experience {
   --bar: 0px;
 }
-.reading-cv footer {
+.reading-experience footer {
   display: none;
 }
 #theme {
@@ -145,7 +145,7 @@ footer {
   outline: 1px solid currentColor;
 }
 @media (min-width: 1001px) and (hover: hover) and (pointer: fine) {
-  body:not(.reading-cv) {
+  body:not(.reading-experience) {
     --bar: 50px;
   }
   footer {
@@ -237,5 +237,11 @@ footer {
   }
   footer {
     display: none;
+  }
+}
+@media (min-width: 1001px) {
+  .at-end span,
+  .at-end small {
+    transform: translateX(-100%);
   }
 }

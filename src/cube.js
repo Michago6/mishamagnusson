@@ -166,7 +166,6 @@ export function mount(host, parts) {
       }
   let mode = 1,
     spread = 1,
-    ghost = 0,
     transition,
     frame = 0,
     drag,
@@ -214,7 +213,7 @@ export function mount(host, parts) {
     annotations.classList.toggle("visible", mode === 1);
     controls.classList.toggle("visible", mode === 0);
     inspect((selected = undefined));
-    transition = { from: spread, alpha: ghost, time: performance.now() };
+    transition = { from: spread, time: performance.now() };
     invalidate();
   }
   buttons.forEach((b, i) => (b.onclick = () => setMode(i)));
@@ -492,7 +491,6 @@ export function mount(host, parts) {
     if (transition) {
       const t = ease(progress(transition, 850));
       spread = T.MathUtils.lerp(transition.from, Number(mode === 1), t);
-      ghost = T.MathUtils.lerp(transition.alpha, Number(mode === 2), t);
       if (t === 1) transition = null;
     }
     if (returnView) {
@@ -518,16 +516,6 @@ export function mount(host, parts) {
     outline.color.set(ink);
     shellLine.color.set(ink);
     body.color.set(dark ? 0x343946 : 0x262933);
-    for (const m of [body, shellLine, ...colors]) {
-      const transparent = ghost > 0;
-      if (m.transparent !== transparent) {
-        m.transparent = transparent;
-        m.depthWrite = !transparent;
-        m.needsUpdate = true;
-      }
-      m.opacity =
-        1 - ghost * (m === shellLine ? 0.965 : m === body ? 0.984 : 0.91);
-    }
     // An orthographic lens keeps the drawing's parallel edges parallel.
     const compact = width < 640;
     const distance = vec().setScalar(1 + spread * 1.12);

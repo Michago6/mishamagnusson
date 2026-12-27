@@ -1,8 +1,9 @@
 function createTimeline(events) {
   const ticks = document.querySelector(".ticks");
   const spans = document.querySelector(".spans");
+  const today = new Date().toLocaleDateString("sv-SE");
   const first = 2019,
-    last = 2026;
+    last = Math.max(2026, Number(today.slice(0, 4)));
   const years = last - first + 1;
   // All dates use the same scale. Only the captions move away from busy years.
   function position(date, end = false) {
@@ -18,20 +19,22 @@ function createTimeline(events) {
     tick.textContent = first + i;
     ticks.append(tick);
   }
-  const below = new Set(["school", "award", "farm", "teaching", "chat"]);
-  const offsets = { award: 53, farm: 64, teaching: 76, chat: 88 };
+  const below = new Set(["school", "award", "farm", "teaching", "chat", "media"]);
+  const offsets = { degree: 43, "ericsson-2024": 70, award: 48, farm: 60, teaching: 72, chat: 83 };
   for (const event of [...events].sort((a, b) =>
     a.start.localeCompare(b.start),
   )) {
     const link = document.createElement("a");
     const start = position(event.start);
     const caption = offsets[event.id] ?? start;
-    const length = event.end ? position(event.end, true) - start : 0;
+    const end = event.ongoing ? today : event.end;
+    const length = end ? position(end, true) - start : 0;
     link.href = "#cv/" + event.id;
     link.setAttribute("aria-label", event.name + " · " + event.date);
     link.className = "interval";
     link.classList.toggle("below", below.has(event.id));
     link.classList.toggle("late", caption > 82);
+    link.classList.toggle("at-end", caption > 96);
     link.style.setProperty("--start", start + "%");
     link.style.setProperty("--caption", caption + "%");
     link.style.setProperty("--length", length + "%");
@@ -51,7 +54,7 @@ function createTimeline(events) {
     const path = document.createElementNS(leader.namespaceURI, "path");
     path.setAttribute(
       "d",
-      below.has(event.id) ? `M${start} 50V67H${caption}V71` : `M${start} 50V30`,
+      below.has(event.id) ? `M${start} 50V67H${caption}V71` : `M${start} 50V34H${caption}V30`,
     );
     leader.append(path);
     link.append(leader, document.createElement("i"), label, date, year);

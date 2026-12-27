@@ -62,8 +62,8 @@ const parts = [
 let disposePuzzle;
 function home() {
   main.innerHTML = `<section class="home"><header><div><h1>Misha Magnusson</h1><p>Software engineer • Sweden</p></div>
- <div class="switch">${["Assembled", "Exploded", "X-ray"].map((s) => `<button>${s}</button>`).join("")}</div></header>
- <div class="stage grid"><div id="model"></div><div class="intro">I like taking things apart<br>to see how they work.<br><a class="link" href="#cv">View CV ↗</a></div></div></section>`;
+ <div class="switch">${["Assembled", "Exploded"].map((s) => `<button>${s}</button>`).join("")}</div></header>
+ <div class="stage grid"><div id="model"></div><div class="intro">I like taking things apart<br>to see how they work.<br><a class="link" href="#cv">View my CV →</a></div></div></section>`;
   if (window.Puzzle && (disposePuzzle = Puzzle.mount($("#model"), parts)))
     return;
   // Static drawing and CSS puzzle for browsers without WebGL 2.
@@ -73,7 +73,7 @@ function home() {
       (b.onclick = () => {
         buttons.forEach((btn) => btn.setAttribute("aria-pressed", btn === b));
         if (i === 1) exploded();
-        else cube(i === 2);
+        else cube();
       }),
   );
   buttons[1].click();
@@ -103,10 +103,10 @@ function exploded() {
   });
 }
 // Each sticker has a lattice position and a unit outward normal.
-function cube(xray) {
+function cube() {
   $("#model").innerHTML =
-    `<div class="scene ${xray ? "xray" : ""}" tabindex="0" aria-label="Drag or use arrows to rotate cube"><div class="solid"></div></div>
- <div class="controls">${xray ? "Drag to rotate" : ["Mix", "Reset"].map((t) => `<button>${t}</button>`).join("")}</div>`;
+    `<div class="scene" tabindex="0" aria-label="Drag or use arrows to rotate cube"><div class="solid"></div></div>
+ <div class="controls">${["Mix", "Reset"].map((t) => `<button>${t}</button>`).join("")}</div>`;
   const solid = $(".solid"),
     scene = $(".scene");
   let pitch = -26,
@@ -158,7 +158,7 @@ function cube(xray) {
           const [x, y, z] = p.map((v, i) => (v + n[i] * 0.5) * 100);
           return `<i style="background:${["#0646ed", "#ff8833", "#ffda52", "#f9f9f9", "#bac3ce", "#43b280"][c]};transform:translate3d(${x}%,${y}%,calc(var(--tile)*${z / 100})) rotateY(${n[0] * 90 + (n[2] < 0 ? 180 : 0)}deg) rotateX(${-n[1] * 90}deg)"></i>`;
         })
-        .join("") + (xray ? "<b></b><b></b><b></b>" : "");
+        .join("");
   }
   scene.onpointerdown = (e) => {
     scene.setPointerCapture(e.pointerId);
@@ -191,86 +191,81 @@ function cube(xray) {
   orient();
   draw();
 }
-const projects = {
-  rust: [
-    "Rust benchmarks",
-    "Rust benchmark extraction",
-    "RUST / LSP / B.SC. THESIS",
-    "How much of a Rust repository can I remove and still compile one function? I started my thesis with that question and no experience writing Rust.",
-    "I used the Rust language server to follow dependencies and extract functions into standalone projects.",
-    "The extracted code was over 99.4% smaller, but only 2.7% of the benchmarks compiled. Real repositories exposed language features my tool didn’t handle.",
-    "Read the thesis",
-    "https://thesis.mishamagnusson.com/",
-    ["Rust repository", "Selected function", "Dependencies", "Benchmark"],
-  ],
-  chat: [
-    "Intrachat",
-    "Intrachat",
-    "PYTHON / TCP / JUL–AUG 2025",
-    "I wanted friends and families to choose who ran the server carrying their messages. I started out imagining a mobile app.",
-    "I ran a Python server on my laptop. It accepted TCP connections, read JSON messages and routed each one by username.",
-    "Building an offline queue taught me the difference between receiving a message on the server and delivering it to a person. Intrachat stayed a learning experiment.",
-    "View source",
-    "https://github.com/Michago6/intrachat",
-    ["Sender", "Laptop server", "Offline queue", "Recipient"],
-  ],
-  farm: [
-    "Harvest Valley",
-    "Harvest Valley",
-    "SCRATCH / 6 MONTHS / MS PAINT",
-    "Inspired by Hay Day, I wanted a laid-back farming game I could play with friends. I started in August 2024. Each new feature made it feel more like a game I’d actually play.",
-    "I built the game from scratch with visual blocks in Scratch, before AI coding tools were common. I drew every graphic by hand in MS Paint.",
-    "The hardest part was the global leaderboard. TurboWarp’s cloud variables only accepted numbers, so I learned to pack everyone’s scores, IDs and display names into one integer.",
-    "Play the game",
-    "https://michago6.github.io/michagos-games/src/beta/beta1.2.html",
-  ],
-  media: [
-    "Media pipeline",
-    "Media pipeline",
-    "AUTOMATION / GENERATIVE MEDIA",
-    "I liked creating videos. I wanted to spend less time repeating the same production steps for every one.",
-    "I connected script generation, asset gathering, animation and rendering. Prompts triggered image and video generation through an API.",
-    "A video that used to take four hours or even days could be ready in about an hour. My videos earned hundreds of likes. The trick was deciding which creative choices to keep in human hands.",
-    null,
-    null,
-    ["Script", "Generated assets", "Animation", "Render"],
-  ],
+const stories = {
+  rust: {
+    tools: "RUST / LSP / B.SC. THESIS",
+    why: "How much of a Rust repository can I remove and still compile one function? I started my thesis with that question and no experience writing Rust.",
+    how: "I used the Rust language server to follow dependencies and extract functions into standalone projects.",
+    lesson: "The extracted code was over 99.4% smaller, but only 2.7% of the benchmarks compiled. Real repositories exposed language features my tool didn’t handle.",
+    link: "Read the thesis",
+    url: "https://thesis.mishamagnusson.com/",
+    steps: [
+      "Rust repository",
+      "Selected function",
+      "Dependencies",
+      "Benchmark"
+    ]
+  },
+  chat: {
+    tools: "PYTHON / TCP / JUL–AUG 2025",
+    why: "I wanted friends and families to choose who ran the server carrying their messages. I started out imagining a mobile app.",
+    how: "I ran a Python server on my laptop. It accepted TCP connections, read JSON messages and routed each one by username.",
+    lesson: "Building an offline queue taught me the difference between receiving a message on the server and delivering it to a person. Intrachat stayed a learning experiment.",
+    link: "View source",
+    url: "https://github.com/Michago6/intrachat",
+    steps: [
+      "Sender",
+      "Laptop server",
+      "Offline queue",
+      "Recipient"
+    ]
+  },
+  farm: {
+    tools: "SCRATCH / 6 MONTHS / MS PAINT",
+    why: "Inspired by Hay Day, I wanted a laid-back farming game I could play with friends. I started in August 2024. Each new feature made it feel more like a game I’d actually play.",
+    how: "I built the game from scratch with visual blocks in Scratch, before AI coding tools were common. I drew every graphic by hand in MS Paint.",
+    lesson: "The hardest part was the global leaderboard. TurboWarp’s cloud variables only accepted numbers, so I learned to pack everyone’s scores, IDs and display names into one integer.",
+    link: "Play the game",
+    url: "https://michago6.github.io/michagos-games/src/beta/beta1.2.html"
+  },
+  media: {
+    tools: "AUTOMATION / GENERATIVE MEDIA",
+    why: "I liked creating videos. I wanted to spend less time repeating the same production steps for every one.",
+    how: "I used language models to write structured scripts. The pipeline generated narration with text-to-speech, requested images and video clips through an API, then animated and rendered the result.",
+    lesson: "A video that used to take four hours or even days could be ready in about an hour. My videos earned hundreds of likes. The trick was deciding which creative choices to keep in human hands.",
+    steps: [
+      "Script",
+      "Generated assets",
+      "Animation",
+      "Render"
+    ]
+  }
 };
-function work(id) {
-  if (!Object.hasOwn(projects, id)) id = "farm";
-  const [, title, meta, why, how, lesson, link, url, steps] = projects[id];
-  main.innerHTML = `<section><div class="tabs">${Object.entries(projects)
-    .map(
-      ([k, p]) =>
-        `<a href="#work/${k}" ${k === id ? 'aria-current="page"' : ""}>${p[0]}</a>`,
-    )
-    .join("")}</div>
- <div class="split grid"><article class="copy"><div><h2>${title}</h2><p>${meta}</p></div>
- ${["The idea", "How I made it", "What I learned"].map((h, i) => `<div><h3>${h}</h3><p>${[why, how, lesson][i]}</p></div>`).join("")}
- ${
-   id === "farm"
-     ? `<details><summary>Inside the game</summary><p>Drive your tractor to gather wild seeds, grow crops and sell the harvest. Rare crops take longer but pay more. Spend the proceeds on tools, land and decorations. My little brother played for a month.</p>
- <p>I packaged the game as HTML with TurboWarp. Each new player appends an entry to the shared number. I encoded letters as pairs of digits (A = 01, a = 27) and wrote a bubble sort in Scratch to rank players locally.</p>
- <p>Separate save strings store layouts, skins and money. A check based on the string length and balance catches simple edits.</p></details>`
-     : ""
- }
- ${link ? `<a class="link" href="${url}" rel="noreferrer" target="_blank">${link} ↗</a>` : ""}</article>
- <div class="figure">${steps ? flow(steps) : '<img class="art" src="assets/farm.webp" alt="Farm, tile grid and Scratch blocks shown in layers"><small>Concept illustration</small>'}</div></div></section>`;
-}
 function flow(steps) {
   return `<svg viewBox="0 0 400 400" fill="none" stroke="currentColor" aria-label="Process diagram">${steps.map((s, i) => `<g transform="translate(200 ${52 + i * 95})"><path d="M-145 0L-85 -32H145L85 0Z M-145 0v15H85l60 -32v-15M85 0v15"/><path d="M-145 0H85V15H-145Z" fill="var(--blue)"/><text y="-11" fill="currentColor" stroke="none" text-anchor="middle" font-size="14">${s}</text>${i < 3 ? '<path stroke-dasharray="4" d="M0 16V63"/>' : ""}</g>`).join("")}</svg>`;
 }
-const internships = [
-  "Visualised RadioNode performance with Perl and Gawk.",
-  "Customised OpenSSL and OpenSSH in C.",
-  "Investigated database inconsistencies with Python.",
-];
+const homeServer = {
+  id: "home-server",
+  name: "Home server",
+  categories: "Projects",
+  role: "Self-hosting",
+  date: "Ongoing",
+  lines: [
+    "I bought a scrappy second-hand PC for $40, upgraded it to 8 TB of storage and turned it into a home server for my photos and files.",
+    "I run Immich in Docker to organise photos and use Syncthing to keep folders in sync. Tailscale lets me reach the server when I’m away from home.",
+    "Running services I use every day gives me practice with containers, file synchronisation and private networking.",
+  ],
+};
+
 // Use calendar months for durations and a single date for milestones.
 const events = [
   {
     id: "scratch",
+    categories: "Projects",
     name: "Scratch",
     title: "First Scratch project",
+    link: "Open in Scratch",
+    url: "https://scratch.mit.edu/projects/301250180/",
     role: "Programming",
     date: "10 Apr 2019",
     start: "2019-04-10",
@@ -281,6 +276,7 @@ const events = [
   },
   {
     id: "school",
+    categories: "Education",
     name: "Technical Programme",
     title: "Westerlundska Gymnasiet",
     role: "Technical Programme",
@@ -288,153 +284,270 @@ const events = [
     start: "2020-08",
     end: "2023-06",
     lines: [
-      "I studied technology and received an academic scholarship for my work at school.",
+      "I studied technology and received a SEK 1,000 academic scholarship from Sparbanken.",
     ],
   },
   {
     id: "degree",
+    categories: "Education",
     name: "Uppsala University",
-    role: "B.Sc. in Computer Science",
+    role: "B.Sc. in Computer Science · 180 credits · GPA 4.29 / 5.00",
+    link: "View study plan",
+    url: "https://www.uu.se/en/study/outline?query=3337",
     date: "Aug 2023 – Jun 2026",
     start: "2023-08",
     end: "2026-06",
     lines: [
-      "Studied AI, cloud computing and cybersecurity across 180 credits.",
+      "I studied programming, data structures, computer architecture, operating systems and mathematics. I chose AI, cloud computing and cybersecurity as my electives.",
+      "My coursework also covered database design, computer networks, logic, automata theory and the semantics of programming languages.",
       "For my thesis I built a tool to extract Rust functions and their dependencies.",
     ],
   },
   {
     id: "award",
+    categories: "Education",
     name: "Maths award",
     title: "Award of Excellence",
     role: "Uppsala Mathematics Association",
-    date: "Dec 2023",
-    start: "2023-12",
+    date: "6 Dec 2023",
+    start: "2023-12-06",
     lines: [
       "I received the Award of Excellence in Introductory Mathematics during my first semester at Uppsala University.",
     ],
   },
-  ...[2024, 2025].map((year) => ({
-    id: year === 2024 ? "ericsson-2024" : "ericsson",
+  {
+    id: "ericsson-2024",
     name: "Ericsson",
+    categories: "Employment",
     role: "Software Engineering Intern",
-    date: `Jun – Aug ${year}`,
-    start: `${year}-06`,
-    end: `${year}-08`,
+    date: "Jun – Aug 2024",
+    start: "2024-06",
+    end: "2024-08",
     lines: [
-      year === 2024
-        ? "I joined the RAN O&M Systems team to work on MoShell/AMOS, a tool for managing radio nodes."
-        : "I returned to the RAN O&M Systems team for a second summer working on MoShell/AMOS.",
+      "I joined the RAN O&M Systems team to work on MoShell/AMOS. I built graphs in Perl and Gawk that let engineers see short peaks in radio performance data that 15-minute averages hid.",
+      "For some measurements, I could plot a sample every six seconds. I also built views of radio interference and antenna measurements to help engineers spot cabling problems.",
+      "I wrote a Python script that grouped duplicate database inconsistencies across radio nodes so engineers could review each distinct issue once. I also adapted OpenSSL and OpenSSH in C.",
     ],
-  })),
+  },
+  {
+    id: "ericsson",
+    name: "Ericsson",
+    categories: "Employment",
+    role: "Software Engineering Intern",
+    date: "23 Jun – 28 Aug 2025",
+    start: "2025-06-23",
+    end: "2025-08-28",
+    lines: [
+      "I returned to the MoShell/AMOS team and sped up downloads by reusing one TLS session for multiple files. I also fixed a problem that stopped large batches of performance files from producing results.",
+      "Running the same command twice could draw the same network with different cable lengths. I fixed the Perl layout code and extended the diagrams to show connections to indoor radio units.",
+      "I fixed a bug in Gawk’s C code so pressing Ctrl+C cancelled the running command without closing the entire session. I reported the issue to the Gawk maintainers.",
+    ],
+  },
   {
     id: "teaching",
+    categories: "Employment",
     name: "Teaching assistant",
     role: "Uppsala University",
     date: "Aug 2024 – Oct 2025",
     start: "2024-08",
     end: "2025-10",
     lines: [
-      "Taught Information Technology and returned for another course offering.",
-      "Also supported students in Program Design and Data Structures.",
+      "I led introductory seminars in Information Technology (1DT051) and returned for a second course offering. I also held code reviews and supported students in Program Design and Data Structures (1DL201).",
     ],
   },
   {
     id: "farm",
+    categories: "Projects",
     name: "Harvest Valley",
     role: "Multiplayer farming game",
     date: "Aug 2024 – Jan 2025",
     start: "2024-08",
     end: "2025-01",
     lines: [
-      "I spent six months building a multiplayer farming game in Scratch and drawing every graphic by hand in MS Paint.",
-      "I packed the global leaderboard into a single integer to work around the limits of TurboWarp’s cloud variables.",
+      "I made a farming game for friends, complete with hand-drawn graphics and a global leaderboard stored in a single number.",
     ],
     project: "farm",
   },
   {
     id: "chat",
+    categories: "Projects",
     name: "Intrachat",
     role: "Self-hosted messaging",
     date: "28 Jul – 18 Aug 2025",
     start: "2025-07-28",
     end: "2025-08-18",
+    lines: ["I built a Python messaging prototype that lets a group run its own server and queue messages for offline recipients."],
     project: "chat",
   },
   {
     id: "thesis",
+    categories: "Projects Education",
     name: "Rust thesis",
     title: "Rust benchmarks",
     role: "Bachelor’s thesis",
     date: "Jun 2026",
     start: "2026-06",
+    lines: ["I built a tool that extracts a Rust function and its dependencies from a larger repository to create a standalone benchmark."],
     project: "rust",
+  },
+  {
+    id: "media", name: "Media pipeline", role: "Automated video production",
+    categories: "Projects", project: "media",
+    date: "26 Sep – 8 Dec 2026",
+    start: "2026-09-26",
+    end: "2026-12-08",
+    lines: ["I automated repetitive production tasks so I could spend more time on the creative decisions behind each video. In December I moved on to another project."],
+  },
+  {
+    id: "cubing",
+    name: "Uppsala Cubing",
+    role: "Founder and chairman",
+    categories: "Leadership",
+    date: "6 Oct 2023 – Present",
+    start: "2023-10-06",
+    ongoing: true,
+    lines: [
+      "I founded Uppsala Cubing so students could meet and solve Rubik’s Cubes together. I still chair the association. We meet regularly and had 39 members in December 2026.",
+      "I run board meetings and divide the work among board members. We receive public funding through Sverok, so I also make sure we keep accurate accounts and records of our decisions.",
+    ],
+    meetup: "https://discord.gg/xGV8G5yFjY",
+    link: "Uppsala Cubing on Sverok",
+    url: "https://ebas.sverok.se/forening/UppsalaCubing",
   },
 ];
 createTimeline(events);
-function cvEntry(event) {
-  const { id, role, date, name, title, lines, project } = event;
-  const article = projects[project];
-  const links = [];
-  if (article) {
-    links.push(`<a href="#work/${project}">Project story →</a>`);
-    links.push(
-      `<a href="${article[7]}" target="_blank" rel="noreferrer">${article[6]} ↗</a>`,
-    );
+
+// The demo keeps the original letter codes and fills the remaining slots through 99.
+const encoderAlphabet =
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 " +
+  Array.from({ length: 94 }, (_, i) => String.fromCharCode(33 + i))
+    .filter(c => !/[a-z0-9]/i.test(c)).join("") +
+  "åäö€";
+
+function projectDetails(project) {
+  const {tools,why,how,lesson} = stories[project];
+  return `<p class="tech">${tools}</p>
+    <h4>Why I started</h4><p>${why}</p>
+    <h4>How I built it</h4><p>${how}</p>
+    <h4>What I learned</h4><p>${lesson}</p>
+    ${project==="farm"?`<h4>Inside the game</h4>
+    <p>Drive your tractor to gather wild seeds, grow crops and sell the harvest. Rare crops take longer but pay more. Spend the proceeds on tools, land and decorations. My little brother played for a month.</p>
+    <p>I packaged the game as HTML with TurboWarp. Each new player appends an entry to the shared number. I encoded letters as pairs of digits (A = 01, a = 27) and wrote a bubble sort in Scratch to rank players locally.</p>
+    <div class="encoder">
+      <label for="encoder-name">Try encoding a name</label>
+      <input id="encoder-name" maxlength="14" value="Misha" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="encoder-hint">
+      <output for="encoder-name"></output>
+      <small id="encoder-hint">This demo uses codes 01–99 for A–Z, a–z, digits, spaces, keyboard symbols, å, ä, ö and €.</small>
+    </div>
+    <p>Separate save strings store layouts, skins and money. A check based on the string length and balance catches simple edits.</p>`:""}`;
+}
+
+function experienceEntry(event, selected) {
+  const {id,role,date,name,title,lines,project,categories} = event;
+  const story = stories[project];
+  const picture = id==="home-server" ?
+    '<img src="assets/storage-upgrade.webp" width="1440" height="1918" loading="lazy" alt="Me upgrading the storage in my second-hand PC to 8 TB">' :
+    id==="cubing" ? '<img src="assets/uppsala-cubing.png" width="2000" height="1500" alt="Uppsala Cubing Kubklubb logo">' :
+    id==="ericsson" ? tower() :
+    project==="farm" ? '<img class="art" width="1" height="1" src="assets/farm.webp" alt="Concept drawing of the farm and its Scratch blocks">' :
+    story?.steps ? flow(story.steps) : "";
+  let body = lines.slice(1).map(line=>`<p>${line}</p>`).join("");
+  let toggle = "More details";
+  if(story){
+    body=projectDetails(project);
+    toggle="Explore project";
+  } else if (id.startsWith("ericsson")){
+    toggle="What I worked on";
+  } else if (id === "home-server") {
+    toggle="Explore project";
+  } else if (id === "award") {
+    body = '<img class="entry-photo" src="assets/maths-award.webp" loading="lazy" width="1280" height="742" alt="Uppsala Mathematics Association certificate recognising Misha Magnusson’s outstanding results in introductory mathematics on 6 December 2023.">';
+    toggle = "See the award";
+  } else if (id === "school") {
+    body = '<img class="entry-photo" src="assets/scholarship.webp" loading="lazy" width="961" height="895" alt="Sparbanken i Enköping scholarship certificate awarding Misha Magnusson SEK 1,000 on 2 June 2023 for curiosity, analytical thinking and a positive influence on classmates.">';
+    toggle = "See the scholarship";
+  } else if(id==="scratch"){
+    body+='<img class="entry-photo" src="assets/lego-robot.jpeg" loading="lazy" width="1599" height="1599" alt="My LEGO Mindstorms EV3 robot with two large wheels and a red front frame">';
+    toggle="See the robot I built";
   }
-  if (id === "scratch")
-    links.push(
-      '<a href="https://scratch.mit.edu/projects/301250180/" target="_blank" rel="noreferrer">Open in Scratch ↗</a>',
-    );
-
-  const picture =
-    id === "ericsson"
-      ? tower()
-      : id === "farm"
-        ? '<img class="art" width="1" height="1" src="assets/farm.webp" alt="Concept drawing of the farm and its Scratch blocks">'
-        : id === "thesis"
-          ? flow(article[8])
-          : "";
-
-  return `<article id="entry-${id}" tabindex="-1">
+  const {link, url} = story || event;
+  return `<article id="entry-${id}" data-categories="${categories}" tabindex="-1">
     <div class="cv-date">${date}</div>
     <div class="cv-text">
-      <h2>${title || name}</h2><h3>${role}</h3>
-      ${(lines || article.slice(3, 5)).map((line) => `<p>${line}</p>`).join("")}
-      ${id === "ericsson" ? `<p>Across both summers, I worked on three areas.</p><ul>${internships.map((t) => `<li>${t}</li>`).join("")}</ul>` : ""}
-      ${id === "scratch" ? `<details class="robot">
-        <summary><span>See the robot I built</span><span>Hide the robot</span></summary>
-        <img src="assets/lego-robot.jpeg" loading="lazy" width="1599" height="1599" alt="My LEGO Mindstorms EV3 robot with two large wheels and a red front frame">
-      </details>` : ""}
-      ${links.length ? `<div class="cv-links">${links.join("")}</div>` : ""}
+      <h2>${title||name}</h2><h3>${role}</h3>
+      <p>${lines[0]}</p>
+      <div class="cv-links">
+        ${body?`<button aria-controls="story-${id}" aria-expanded="${id===selected}">${toggle}</button>`:""}
+        ${event.meetup ? `<a href="${event.meetup}" target="_blank" rel="noreferrer">Meetups on Discord ↗</a>` : ""}
+        ${url?`<a href="${url}" target="_blank" rel="noreferrer">${link} ↗</a>`:""}
+      </div>
+      ${body?`<div class="story" id="story-${id}" ${id===selected?"":"inert"}><div>${body}</div></div>`:""}
     </div>
-    ${picture ? `<div class="cv-picture grid">${picture}</div>` : ""}
+    ${picture?`<div class="cv-picture grid">${picture}</div>`:""}
   </article>`;
 }
-function cv() {
-  // Sort by the most recent month of each activity, then its start date.
-  const newest = [...events].sort(
-    (a, b) =>
-      (b.end || b.start)
-        .slice(0, 7)
-        .localeCompare((a.end || a.start).slice(0, 7)) ||
-      b.start.localeCompare(a.start),
-  );
-  main.innerHTML = `<section class="cv-page">
+function experience(selected) {
+  const newest = [...events].sort((a,b)=>
+    Number(!!b.ongoing) - Number(!!a.ongoing) ||
+    (b.end || b.start).slice(0,7).localeCompare((a.end || a.start).slice(0,7)) ||
+    b.start.localeCompare(a.start));
+  const filters=["All","Employment","Projects","Education","Leadership"];
+  main.innerHTML=`<section class="cv-page">
     <header>
       <img src="assets/headshot-suit.jpeg" alt="" width="96" height="96">
-      <div><h1>Misha Magnusson</h1><p>Software engineer · Sweden</p></div>
-      <a class="link" href="cv.pdf" download="Misha-Magnusson-CV.pdf">Download PDF ↓</a>
+      <div><h1>CV</h1><p>Misha Magnusson · Software engineer</p></div>
+      <a class="link" href="cv.pdf" download="Misha-Magnusson-CV.pdf">Download CV ↓</a>
     </header>
-    ${newest.map(cvEntry).join("")}
+    <div class="tabs" role="group" aria-label="Filter CV">${filters.map(f=>`<button aria-pressed="${f==="All"}">${f}</button>`).join("")}</div>
+    ${newest.map(e=>experienceEntry(e,selected)).join("")}
+    ${experienceEntry(homeServer, selected)}
     <div class="cv-links"><a href="#contact">Get in touch ↗</a><button type="button">Back to top ↑</button></div>
   </section>`;
-  $(".robot").ontoggle = ({currentTarget}) => {
-    if (currentTarget.open) currentTarget.scrollIntoView({block:"nearest"});
+  const tabs=main.querySelectorAll(".tabs button");
+  const entries=main.querySelectorAll("article");
+  for(const tab of tabs)tab.onclick=()=>{
+    for(const button of tabs)button.setAttribute("aria-pressed",button===tab);
+    const filter=tab.textContent;
+    for(const entry of entries){
+      entry.hidden=filter!=="All"&&!entry.dataset.categories.split(" ").includes(filter);
+    }
+    if(selected)history.replaceState(null,"","#cv");
   };
-  $(".cv-page button").onclick = () => {
-    main.scrollTop = 0;
-    main.focus({ preventScroll: true });
+  for(const button of main.querySelectorAll("[aria-controls]")){
+    const panel=document.getElementById(button.getAttribute("aria-controls"));
+    button.onclick=()=>{
+      const opening=panel.inert;
+      panel.inert=!opening;
+      button.setAttribute("aria-expanded", opening);
+      if (opening && main.getBoundingClientRect().bottom - button.getBoundingClientRect().bottom < 180) {
+        button.scrollIntoView({
+          block: "center",
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+        });
+      }
+      if (!opening && panel.id === "story-" + selected) {
+        history.replaceState(null, "", "#cv");
+      }
+    };
+  }
+  const input = $("#encoder-name");
+  const output = $(".encoder output");
+  input.oninput = () => {
+    const codes = [];
+    for (const character of input.value.normalize("NFC")) {
+      const code = encoderAlphabet.indexOf(character) + 1;
+      if (!code) {
+        output.textContent = `Unsupported character: ${character}`;
+        return;
+      }
+      codes.push(String(code).padStart(2, "0"));
+    }
+    output.textContent = codes.join(" ") || "Enter a name";
+  };
+  input.oninput();
+  $(".cv-page > .cv-links button").onclick=()=>{
+    main.scrollTop=0;
+    main.focus({preventScroll:true});
   };
 }
 function tower() {
@@ -463,25 +576,29 @@ function about() {
   </h1></header>
  <div class="split about"><div class="photo"><img alt="Misha Magnusson in a suit in front of an abstract painting" src="assets/headshot-suit.jpeg" width="970" height="971"></div>
  <div class="copy"><h3>I used to take things apart to find out how they worked. These days, I usually start by building something.</h3>
- <div><h3>First builds</h3><p>My dad took me to a Scratch hackathon in Stockholm. At school I built and programmed LEGO Mindstorms robots with classmates for FIRST LEGO League.</p></div>
  <div><h3>Uppsala Cubing</h3><p>I founded a student association for people who love solving puzzles. As chair, I also look after the less visible parts, from board meetings to bookkeeping.</p></div>
- <div><h3>At home</h3><p>I self-host services with Docker, experiment with local language models and work on something new I’ll share when it’s ready.</p></div>
+ <div><h3>At home</h3><p>I run a <a class="server-link" href="#cv/home-server">home server</a> and experiment with local language models. I use AI-assisted coding on personal projects, including one I’ll share when it’s ready.</p></div>
  </div></div></section>`;
 }
 function contact() {
   main.innerHTML =
-    '<section class="grid contact"><h1>Get in touch</h1><p>Want to talk about a project, a role or a puzzle?</p><a class="link" href="https://www.linkedin.com/in/misha-magnusson/" rel="noreferrer">Message me on LinkedIn ↗</a><a href="#cv">Explore my CV →</a></section>';
+    '<section class="grid contact"><h1>Get in touch</h1><p>Want to talk about a project, a role or a puzzle?</p><a class="link" href="https://www.linkedin.com/in/misha-magnusson/" rel="noreferrer">Message me on LinkedIn ↗</a><a href="#cv">View my CV →</a></section>';
 }
 function route() {
   disposePuzzle?.();
   disposePuzzle = null;
-  const [page, id] = location.hash.slice(1).split("/");
-  const views = { index: home, work, about, cv, contact };
+  let [page, id] = location.hash.slice(1).split("/");
+  // Preserve old project and Experience bookmarks.
+  if(page==="work" || page==="experience" || page==="cv"){
+    page="cv";
+    if(id==="rust")id="thesis";
+  }
+  const views = { index: home, cv: experience, about, contact };
   const key = Object.hasOwn(views, page) ? page : "index";
   document
     .querySelectorAll("nav a")
     .forEach((a) => a.toggleAttribute("aria-current", a.hash === "#" + key));
-  document.body.classList.toggle("reading-cv", key === "cv");
+  document.body.classList.toggle("reading-experience", key === "cv");
   views[key](id);
   main.scrollTop = 0;
   const entry = key === "cv" && document.getElementById("entry-" + id);
