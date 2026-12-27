@@ -461,10 +461,10 @@ function experienceEntry(event, selected) {
   } else if (id === "home-server") {
     toggle="Explore project";
   } else if (id === "award") {
-    body = '<img class="entry-photo" src="assets/maths-award.webp" loading="lazy" width="1280" height="742" alt="Uppsala Mathematics Association certificate recognising Misha Magnusson’s outstanding results in introductory mathematics on 6 December 2023.">';
+    body = '<img class="entry-photo" src="assets/maths-award.webp" loading="lazy" width="1280" height="934" alt="Uppsala Mathematics Association certificate recognising Misha Magnusson’s outstanding results in introductory mathematics on 6 December 2023.">';
     toggle = "See the award";
   } else if (id === "school") {
-    body = '<img class="entry-photo" src="assets/scholarship.webp" loading="lazy" width="961" height="895" alt="Sparbanken i Enköping scholarship certificate awarding Misha Magnusson SEK 1,000 on 2 June 2023 for curiosity, analytical thinking and a positive influence on classmates.">';
+    body = '<img class="entry-photo" src="assets/scholarship.webp" loading="lazy" width="961" height="1280" alt="Sparbanken i Enköping scholarship certificate awarding Misha Magnusson SEK 1,000 on 2 June 2023 for curiosity, analytical thinking and a positive influence on classmates.">';
     toggle = "See the scholarship";
   } else if(id==="scratch"){
     body+='<img class="entry-photo" src="assets/lego-robot.jpeg" loading="lazy" width="1599" height="1599" alt="My LEGO Mindstorms EV3 robot with two large wheels and a red front frame">';
