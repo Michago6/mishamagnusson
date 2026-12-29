@@ -449,7 +449,7 @@ function experienceEntry(event, selected) {
     '<img src="assets/storage-upgrade.webp" width="1440" height="1918" loading="lazy" alt="Me upgrading the storage in my second-hand PC to 8 TB">' :
     id==="cubing" ? '<img src="assets/uppsala-cubing.png" width="2000" height="1500" alt="Uppsala Cubing Kubklubb logo">' :
     id==="ericsson" ? tower() :
-    project==="farm" ? '<img class="art" width="1" height="1" src="assets/farm.webp" alt="Concept drawing of the farm and its Scratch blocks">' :
+    project==="farm" ? '<img width="960" height="432" src="assets/harvest-valley-icon.png" alt="Harvest Valley logo with two farmers and a red barn">' :
     story?.steps ? flow(story.steps) : "";
   let body = lines.slice(1).map(line=>`<p>${line}</p>`).join("");
   let toggle = "More details";

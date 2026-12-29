@@ -8,7 +8,7 @@ Check domain ownership, DNS and HTTPS in Pages before launch.
 
 - Edit projects and experience in docs/app.js. Routes use hashes for direct links.
 - Update docs/resume.html separately and print to A4, with browser headers and footers off, as docs/cv.pdf.
-- Replace farm.webp with original game imagery. The fallback drawing for devices without WebGL 2
+- The fallback drawing for devices without WebGL 2
   is a concept diagram. Keep the numbered coordinates in sync if replacing cube.webp.
 - Keep private material, original CV and unpublished project details outside the repository.
   Check external profiles for identifying links before publishing.
